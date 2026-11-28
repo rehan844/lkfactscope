@@ -29,7 +29,7 @@
     --line:#dcdcdc; --line-2:#bbbbbb;
     --fb:#1877f2;
   }
-  @media (prefers-color-scheme: dark){.arow:target{background:#3d1a1a;box-shadow:inset 0 0 0 2px #ff6b6b}
+  @media (prefers-color-scheme: dark){.arow:target{box-shadow:inset 0 0 0 2px #ff6b6b}
     :root{
       --bg:#141414; --bg-soft:#1b1b1b; --surface:#141414;
       --ink:#f2f2f2; --ink-2:#d6d6d6; --muted:#a8a8a8;
@@ -132,7 +132,7 @@
   .search input{width:100%;font-family:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);min-height:44px}
   .month{font-size:19px;font-weight:700;margin:26px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
   ul.archive{list-style:none;margin:0;padding:0}
-  .arow{display:flex;align-items:baseline;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line)}.arow{scroll-margin-top:84px}.arow:target{background:#fde8e8;box-shadow:inset 0 0 0 2px #b80000}
+  .arow{display:flex;align-items:baseline;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line)}.arow{scroll-margin-top:84px}.arow:target{box-shadow:inset 0 0 0 2px #b80000}
   .anum{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:19px;color:var(--red);min-width:34px;direction:ltr;text-align:center;flex:none}
   .ahead{font-weight:600;font-size:16.5px;text-decoration:none;flex:1;line-height:1.7}
   .ahead:hover{color:var(--red);text-decoration:underline;text-underline-offset:4px}
@@ -210,6 +210,7 @@
   .article-src{color:var(--muted);font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin:14px 0 6px}
   .article-fb{display:inline-block;background:var(--fb);color:#fff;text-decoration:none;font-weight:700;padding:8px 18px;border-radius:999px;font-size:16px}
   .article-fb:visited{color:#fff}
+  .arow:target .ahead{font-weight:700}
   @media (max-width:640px){.article-head{font-size:24px}.article-card{padding:16px 14px 12px}.article-text p{font-size:17px}}
 </style>
 </head>
@@ -841,6 +842,21 @@
     document.getElementById('article-detail').hidden = false;
     return true;
   }
+  function toTop(){
+    /* The browser's own jump to the #p-<id> archive row would land the user
+       on the archive list instead of the article (seen on the phone's
+       in-app browser, 28 Nov 2026). Force the view to the article, instantly,
+       and repeat it — the native anchor jump can fire after this script. */
+    var el = document.getElementById('article-detail');
+    try{
+      if(el){ el.scrollIntoView({behavior:'instant', block:'start'}); }
+      window.scrollTo({top:0, left:0, behavior:'instant'});
+    }catch(e){
+      if(el){ el.scrollIntoView(); }
+      window.scrollTo(0, 0);
+    }
+  }
+  if('scrollRestoration' in history){ history.scrollRestoration = 'manual'; }
   function show(){
     var h = (location.hash || '').replace('#', '');
     var ok = false;
@@ -850,7 +866,9 @@
       if(first && first.id){ ok = render(first.id); }
     }
     if(ok && h && h.indexOf('p-') === 0){
-      document.getElementById('article-detail').scrollIntoView();
+      toTop();
+      setTimeout(toTop, 150);
+      setTimeout(toTop, 600);
     }
   }
   document.addEventListener('DOMContentLoaded', show);
